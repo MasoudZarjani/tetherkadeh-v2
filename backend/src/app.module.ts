@@ -1,4 +1,4 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { Logger, MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { MongooseModule, MongooseModuleOptions } from '@nestjs/mongoose';
@@ -40,6 +40,8 @@ import { MetricsService } from './metrics.service';
 import { RequestLogService } from './common/middleware/request-log.middleware';
 import { AnnouncementModule } from './announcement/announcement.module';
 
+const redisLogger = new Logger('RedisCache');
+
 @Module({
   imports: [
     SentryModule.forRoot(),
@@ -62,14 +64,23 @@ import { AnnouncementModule } from './announcement/announcement.module';
     CacheModule.registerAsync({
       isGlobal: true,
       useFactory: async () => {
+        const redisCache = createKeyv(
+          `redis://${process.env.REDIS_HOST}:${process.env.REDIS_PORT}`,
+        );
+
+        // Keyv forwards Redis client errors through its `error` event. Without
+        // a listener, a dropped Redis socket can surface as an unhandled
+        // `ECONNRESET` even though the in-memory cache is still available.
+        redisCache.on('error', (error: Error) => {
+          redisLogger.warn(`Redis cache connection error: ${error.message}`);
+        });
+
         return {
           stores: [
             new Keyv({
               store: new CacheableMemory({ lruSize: 5000 }),
             }),
-            createKeyv(
-              `redis://${process.env.REDIS_HOST}:${process.env.REDIS_PORT}`,
-            ),
+            redisCache,
           ],
         };
       },
