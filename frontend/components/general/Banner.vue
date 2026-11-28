@@ -68,7 +68,7 @@ const lastSell = computed(() => {
                     <span class="text-gray-600 dark:text-gray-300">{{ $t('buy') }}</span>
                     <div>
                       <span class="font-bold text-green-500" id="buyPrice">
-                        {{ !props.isLoading ? useDigitNumber(lastBuy, 0) : 0 }}
+                        <!-- {{ !props.isLoading ? useDigitNumber(lastBuy, 0) : 0 }} --> 0
                       </span>
                       <span class="text-gray-400 text-sm mr-1">{{ $t('tmn') }}</span>
                     </div>
@@ -79,7 +79,7 @@ const lastSell = computed(() => {
                     <span class="text-gray-600 dark:text-gray-300">{{ $t('sell') }}</span>
                     <div>
                       <span class="font-bold text-red-500" id="sellPrice">
-                        {{ !props.isLoading ? useDigitNumber(lastSell, 0) : 0 }}
+                        <!-- {{ !props.isLoading ? useDigitNumber(lastSell, 0) : 0 }} --> 0
                       </span>
                       <span class="text-gray-400 text-sm mr-1">{{ $t('tmn') }}</span>
                     </div>
