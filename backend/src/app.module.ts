@@ -64,9 +64,15 @@ const redisLogger = new Logger('RedisCache');
     CacheModule.registerAsync({
       isGlobal: true,
       useFactory: async () => {
-        const redisCache = createKeyv(
-          `redis://${process.env.REDIS_HOST}:${process.env.REDIS_PORT}`,
+        const redisUrl = new URL(
+          process.env.REDIS_URL ||
+            `redis://${process.env.REDIS_HOST || 'localhost'}:${process.env.REDIS_PORT || '6379'}`,
         );
+        if (!process.env.REDIS_URL && process.env.REDIS_PASSWORD) {
+          redisUrl.username = encodeURIComponent(process.env.REDIS_USERNAME || 'default');
+          redisUrl.password = encodeURIComponent(process.env.REDIS_PASSWORD);
+        }
+        const redisCache = createKeyv(redisUrl.toString());
 
         // Keyv forwards Redis client errors through its `error` event. Without
         // a listener, a dropped Redis socket can surface as an unhandled
