@@ -64,29 +64,14 @@ const redisLogger = new Logger('RedisCache');
     CacheModule.registerAsync({
       isGlobal: true,
       useFactory: async () => {
-        const redisUrl = new URL(
-          process.env.REDIS_URL ||
-            `redis://${process.env.REDIS_HOST || 'localhost'}:${process.env.REDIS_PORT || '6379'}`,
-        );
-        if (!process.env.REDIS_URL && process.env.REDIS_PASSWORD) {
-          redisUrl.username = encodeURIComponent(process.env.REDIS_USERNAME || 'default');
-          redisUrl.password = encodeURIComponent(process.env.REDIS_PASSWORD);
-        }
-        const redisCache = createKeyv(redisUrl.toString());
-
-        // Keyv forwards Redis client errors through its `error` event. Without
-        // a listener, a dropped Redis socket can surface as an unhandled
-        // `ECONNRESET` even though the in-memory cache is still available.
-        redisCache.on('error', (error: Error) => {
-          redisLogger.warn(`Redis cache connection error: ${error.message}`);
-        });
-
         return {
           stores: [
             new Keyv({
               store: new CacheableMemory({ lruSize: 5000 }),
             }),
-            redisCache,
+            createKeyv(
+              `redis://${process.env.REDIS_HOST}:${process.env.REDIS_PORT}`,
+            ),
           ],
         };
       },
