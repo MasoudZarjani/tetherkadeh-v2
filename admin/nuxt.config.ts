@@ -88,6 +88,29 @@ export default defineNuxtConfig({
     "~/assets/css/main.css",
     "~/assets/scss/main.scss",
   ],
+  image: {
+    provider: "none",
+    inject: true,
+    format: ["webp", "avif"], // ✅ Add AVIF for better compression
+    quality: 80,
+    // ✅ Add image optimization
+    screens: {
+      xs: 320,
+      sm: 640,
+      md: 768,
+      lg: 1024,
+      xl: 1280,
+    },
+    presets: {
+      avatar: {
+        modifiers: {
+          format: "webp",
+          width: 50,
+          height: 50,
+        },
+      },
+    },
+  },
   auth: {
     isEnabled: true,
     globalAppMiddleware: true,
@@ -169,7 +192,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     authOrigin: "https://api.tetherkade.com/api/v1/admin",
     public: {
-      baseURL: process.env.NUXT_PUBLIC_API_BASE_URL || "https://api.tetherkade.com",
+      baseURL:
+        process.env.NUXT_PUBLIC_API_BASE_URL || "https://api.tetherkade.com",
     },
   },
 
